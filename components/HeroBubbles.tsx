@@ -10,21 +10,21 @@ type Bubble = {
   vy: number;
   life: number;
   maxLife: number;
-  hue: "white" | "cyan" | "green";
+  drift: number;
 };
 
-const TINTS = {
-  white: "255, 255, 255",
-  cyan: "0, 174, 239",
-  green: "91, 191, 42",
-} as const;
+type Props = {
+  /** 1 = normal (page heroes), lower = calmer (accueil). */
+  density?: number;
+};
 
 /**
- * Playful soap bubbles: a stream rises ambiently, and extra bubbles
- * spawn under the cursor / finger as it moves over the hero.
- * Canvas overlays its parent section (parent must be position:relative).
+ * Realistic soap bubbles drawn on canvas: transparent body, thin
+ * iridescent rim and glossy highlights. A gentle ambient stream rises,
+ * and a few bubbles spawn under the cursor / finger as it moves.
+ * Parent section must be position:relative.
  */
-export default function HeroBubbles() {
+export default function HeroBubbles({ density = 1 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -37,6 +37,10 @@ export default function HeroBubbles() {
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+
+    const MAX = Math.round(60 * density);
+    const THROTTLE = 70 / density; // ms between cursor spawns
+    const AMBIENT = 700 / density; // ms between ambient spawns
 
     let bubbles: Bubble[] = [];
     let raf = 0;
@@ -52,39 +56,88 @@ export default function HeroBubbles() {
     const ro = new ResizeObserver(resize);
     ro.observe(parent);
 
-    const hues: Bubble["hue"][] = ["white", "white", "cyan", "green"];
-    const spawn = (x: number, y: number, burst = false) => {
-      const n = burst ? 2 : 1;
-      for (let i = 0; i < n; i++) {
-        const maxLife = 90 + Math.random() * 120;
-        bubbles.push({
-          x: x + (Math.random() - 0.5) * 30,
-          y: y + (Math.random() - 0.5) * 16,
-          r: 3 + Math.random() * (burst ? 14 : 9),
-          vx: (Math.random() - 0.5) * 0.7,
-          vy: -(0.5 + Math.random() * 1.3),
-          life: 0,
-          maxLife,
-          hue: hues[(Math.random() * hues.length) | 0],
-        });
-      }
-      if (bubbles.length > 140) bubbles = bubbles.slice(-140);
+    const spawn = (x: number, y: number, small = false) => {
+      bubbles.push({
+        x: x + (Math.random() - 0.5) * 24,
+        y: y + (Math.random() - 0.5) * 12,
+        r: small ? 4 + Math.random() * 10 : 8 + Math.random() * 22,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: -(0.35 + Math.random() * 0.9),
+        life: 0,
+        maxLife: 140 + Math.random() * 160,
+        drift: Math.random() * Math.PI * 2,
+      });
+      if (bubbles.length > MAX) bubbles = bubbles.slice(-MAX);
     };
 
-    /* Cursor / touch trail */
+    /* Cursor / touch trail — sparse */
     const onMove = (e: PointerEvent) => {
       const now = performance.now();
-      if (now - lastSpawn < 28) return; // throttle
+      if (now - lastSpawn < THROTTLE) return;
       lastSpawn = now;
       const rect = parent.getBoundingClientRect();
       spawn(e.clientX - rect.left, e.clientY - rect.top, true);
     };
     parent.addEventListener("pointermove", onMove, { passive: true });
 
-    /* Ambient stream from the bottom */
+    /* Gentle ambient stream from the bottom */
     const ambient = window.setInterval(() => {
-      spawn(Math.random() * parent.clientWidth, parent.clientHeight + 10);
-    }, 320);
+      spawn(Math.random() * parent.clientWidth, parent.clientHeight + 20);
+    }, AMBIENT);
+
+    const supportsConic = typeof ctx.createConicGradient === "function";
+
+    const drawBubble = (b: Bubble, alpha: number) => {
+      const { x, y, r } = b;
+
+      /* Body: almost fully transparent, faint film */
+      const body = ctx.createRadialGradient(x, y, r * 0.55, x, y, r);
+      body.addColorStop(0, `rgba(255, 255, 255, ${0.03 * alpha})`);
+      body.addColorStop(0.85, `rgba(255, 255, 255, ${0.07 * alpha})`);
+      body.addColorStop(1, `rgba(255, 255, 255, ${0.16 * alpha})`);
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      /* Iridescent rim — soap film colors rotating slowly with life */
+      ctx.lineWidth = Math.max(1, r * 0.09);
+      if (supportsConic) {
+        const rot = b.drift + b.life * 0.01;
+        const rim = ctx.createConicGradient(rot, x, y);
+        rim.addColorStop(0, `rgba(140, 220, 255, ${0.5 * alpha})`);
+        rim.addColorStop(0.25, `rgba(255, 160, 220, ${0.38 * alpha})`);
+        rim.addColorStop(0.5, `rgba(170, 255, 180, ${0.4 * alpha})`);
+        rim.addColorStop(0.75, `rgba(200, 170, 255, ${0.38 * alpha})`);
+        rim.addColorStop(1, `rgba(140, 220, 255, ${0.5 * alpha})`);
+        ctx.strokeStyle = rim;
+      } else {
+        ctx.strokeStyle = `rgba(255, 255, 255, ${0.4 * alpha})`;
+      }
+      ctx.beginPath();
+      ctx.arc(x, y, r - ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      /* Primary glossy highlight (top-left) */
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.75 * alpha})`;
+      ctx.beginPath();
+      ctx.ellipse(
+        x - r * 0.38,
+        y - r * 0.42,
+        r * 0.16,
+        r * 0.09,
+        -Math.PI / 4,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+
+      /* Tiny counter-highlight (bottom-right) */
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.3 * alpha})`;
+      ctx.beginPath();
+      ctx.arc(x + r * 0.4, y + r * 0.45, r * 0.06, 0, Math.PI * 2);
+      ctx.fill();
+    };
 
     const tick = () => {
       const w = parent.clientWidth;
@@ -93,39 +146,16 @@ export default function HeroBubbles() {
 
       for (const b of bubbles) {
         b.life++;
-        b.x += b.vx + Math.sin((b.life + b.r * 10) * 0.05) * 0.4;
+        b.x += b.vx + Math.sin(b.drift + b.life * 0.03) * 0.3;
         b.y += b.vy;
 
         const t = b.life / b.maxLife;
-        const alpha = t < 0.1 ? t * 10 : 1 - t; // fade in, then out
+        const alpha = t < 0.08 ? t * 12.5 : t > 0.85 ? (1 - t) * 6.7 : 1;
         if (alpha <= 0) continue;
-
-        const tint = TINTS[b.hue];
-        // bubble body
-        const g = ctx.createRadialGradient(
-          b.x - b.r * 0.35,
-          b.y - b.r * 0.35,
-          b.r * 0.1,
-          b.x,
-          b.y,
-          b.r
-        );
-        g.addColorStop(0, `rgba(${tint}, ${0.5 * alpha})`);
-        g.addColorStop(0.7, `rgba(${tint}, ${0.12 * alpha})`);
-        g.addColorStop(1, `rgba(${tint}, ${0.28 * alpha})`);
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        // glossy highlight
-        ctx.fillStyle = `rgba(255, 255, 255, ${0.55 * alpha})`;
-        ctx.beginPath();
-        ctx.arc(b.x - b.r * 0.35, b.y - b.r * 0.4, b.r * 0.18, 0, Math.PI * 2);
-        ctx.fill();
+        drawBubble(b, Math.min(1, alpha));
       }
 
-      bubbles = bubbles.filter((b) => b.life < b.maxLife && b.y > -30);
+      bubbles = bubbles.filter((b) => b.life < b.maxLife && b.y > -40);
       raf = requestAnimationFrame(tick);
     };
     tick();
@@ -136,7 +166,7 @@ export default function HeroBubbles() {
       ro.disconnect();
       parent.removeEventListener("pointermove", onMove);
     };
-  }, []);
+  }, [density]);
 
   return (
     <canvas

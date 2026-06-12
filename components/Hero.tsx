@@ -37,13 +37,12 @@ function useBubbles(canvasRef: React.RefObject<HTMLCanvasElement | null>) {
       const key = new THREE.DirectionalLight(0xffffff, 1.4);
       key.position.set(5, 8, 10);
       scene.add(key);
-      const fill = new THREE.PointLight(0x00aeef, 8, 40);
+      const fill = new THREE.PointLight(0x00aeef, 3, 40);
       fill.position.set(-8, -4, 6);
       scene.add(fill);
 
-      const geo = new THREE.SphereGeometry(1, 24, 24);
-      const colors = [0x00aeef, 0x5bbf2a, 0x7a89ff];
-      const count = window.innerWidth < 768 ? 26 : 46;
+      const geo = new THREE.SphereGeometry(1, 32, 32);
+      const count = window.innerWidth < 768 ? 7 : 13;
       const bubbles: {
         mesh: InstanceType<typeof THREE.Mesh>;
         speed: number;
@@ -52,17 +51,24 @@ function useBubbles(canvasRef: React.RefObject<HTMLCanvasElement | null>) {
       }[] = [];
 
       for (let i = 0; i < count; i++) {
+        /* Real soap-bubble look: clear thin film with iridescence */
         const mat = new THREE.MeshPhysicalMaterial({
-          color: colors[i % colors.length],
+          color: 0xffffff,
           transparent: true,
-          opacity: 0.16 + Math.random() * 0.2,
-          roughness: 0.1,
+          opacity: 0.1 + Math.random() * 0.12,
+          roughness: 0,
           metalness: 0,
-          transmission: 0.6,
+          transmission: 1,
+          ior: 1.1,
+          thickness: 0.05,
           clearcoat: 1,
+          clearcoatRoughness: 0,
+          iridescence: 1,
+          iridescenceIOR: 1.3,
+          iridescenceThicknessRange: [120, 500],
         });
         const mesh = new THREE.Mesh(geo, mat);
-        const scale = 0.15 + Math.random() * 0.65;
+        const scale = 0.25 + Math.random() * 0.7;
         mesh.scale.setScalar(scale);
         mesh.position.set(
           (Math.random() - 0.5) * 26,
@@ -72,8 +78,8 @@ function useBubbles(canvasRef: React.RefObject<HTMLCanvasElement | null>) {
         scene.add(mesh);
         bubbles.push({
           mesh,
-          speed: 0.004 + Math.random() * 0.012,
-          wobble: 0.5 + Math.random() * 1.5,
+          speed: 0.003 + Math.random() * 0.008,
+          wobble: 0.4 + Math.random() * 1.2,
           offset: Math.random() * Math.PI * 2,
         });
       }
@@ -175,8 +181,8 @@ export default function Hero() {
         aria-hidden
       />
 
-      {/* Playful cursor bubbles */}
-      <HeroBubbles />
+      {/* Playful cursor bubbles — calmer on the accueil */}
+      <HeroBubbles density={0.45} />
 
       {/* Decorative blurs */}
       <div className="pointer-events-none absolute -left-32 top-20 h-96 w-96 rounded-full bg-cyan/10 blur-3xl" />
