@@ -1,25 +1,17 @@
-import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Services from "@/components/Services";
-import About from "@/components/About";
-import Process from "@/components/Process";
-import Pricing from "@/components/Pricing";
-import Contact from "@/components/Contact";
-import Footer from "@/components/Footer";
+import Strengths from "@/components/Strengths";
+import Testimonials from "@/components/Testimonials";
+import CtaBand from "@/components/CtaBand";
 
 export default function Home() {
   return (
     <>
-      <Navbar />
-      <main>
-        <Hero />
-        <Services />
-        <About />
-        <Process />
-        <Pricing />
-        <Contact />
-      </main>
-      <Footer />
+      <Hero />
+      <Services preview />
+      <Strengths />
+      <Testimonials />
+      <CtaBand />
     </>
   );
 }

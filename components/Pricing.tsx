@@ -118,7 +118,7 @@ export default function Pricing() {
               </ul>
 
               <a
-                href="#contact"
+                href="/contact"
                 className={`mt-8 rounded-full py-3.5 text-center font-semibold transition-all ${
                   p.featured
                     ? "bg-accent text-white hover:bg-accent-hover"

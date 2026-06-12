@@ -2,11 +2,12 @@ import Image from "next/image";
 import { Mail, ArrowUp } from "lucide-react";
 
 const nav = [
-  { href: "#services", label: "Services" },
-  { href: "#apropos", label: "À propos" },
-  { href: "#processus", label: "Processus" },
-  { href: "#tarifs", label: "Tarifs" },
-  { href: "#contact", label: "Contact" },
+  { href: "/", label: "Accueil" },
+  { href: "/services", label: "Services" },
+  { href: "/a-propos", label: "À propos" },
+  { href: "/processus", label: "Processus" },
+  { href: "/tarifs", label: "Tarifs" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export default function Footer() {
@@ -68,7 +69,7 @@ export default function Footer() {
             </a>
             <div className="mt-5">
               <a
-                href="#accueil"
+                href="/"
                 className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold text-white/80 transition-colors hover:border-accent hover:text-accent"
               >
                 <ArrowUp className="h-4 w-4" /> Haut de page

@@ -1,7 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { Shirt, Home, Building2, HardHat, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import {
+  Shirt,
+  Home,
+  Building2,
+  HardHat,
+  ArrowUpRight,
+  ArrowRight,
+} from "lucide-react";
 import { useReveal } from "@/lib/useReveal";
 
 const services = [
@@ -32,7 +40,7 @@ const services = [
   },
 ];
 
-export default function Services() {
+export default function Services({ preview = false }: { preview?: boolean }) {
   const ref = useReveal<HTMLElement>();
 
   return (
@@ -82,17 +90,29 @@ export default function Services() {
                 <p className="mt-2 text-sm leading-relaxed text-muted">
                   {s.desc}
                 </p>
-                <a
-                  href="#contact"
+                <Link
+                  href={preview ? "/services" : "/contact"}
                   className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-cyan transition-colors hover:text-primary"
                 >
-                  Commander
+                  {preview ? "En savoir plus" : "Commander"}
                   <ArrowUpRight className="h-4 w-4" />
-                </a>
+                </Link>
               </div>
             </article>
           ))}
         </div>
+
+        {preview && (
+          <div className="gsap-reveal mt-12 text-center">
+            <Link
+              href="/services"
+              className="group inline-flex items-center gap-2 rounded-full border-2 border-primary/15 bg-white px-8 py-3.5 font-semibold text-primary transition-colors hover:border-accent hover:text-accent"
+            >
+              Voir tous nos services
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );

@@ -69,10 +69,17 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
 }
 .pulse-ring { animation: ring 2.4s ease-out infinite; }
 
+/* Page transition (template.tsx re-mounts per navigation) */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.page-enter { animation: page-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
 /* GSAP reveal targets start hidden (no flash) */
 .gsap-reveal { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee, .animate-float, .pulse-ring { animation: none; }
+  .animate-marquee, .animate-float, .pulse-ring, .page-enter { animation: none; }
   .gsap-reveal { opacity: 1; }
 }

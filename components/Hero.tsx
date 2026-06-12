@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { Sparkles, Truck, ShieldCheck, ArrowRight } from "lucide-react";
+import HeroBubbles from "@/components/HeroBubbles";
 
 /* ------------------------------------------------------------------ */
 /* Three.js soap-bubble field (lightweight, transparent, parallax)     */
@@ -174,6 +175,9 @@ export default function Hero() {
         aria-hidden
       />
 
+      {/* Playful cursor bubbles */}
+      <HeroBubbles />
+
       {/* Decorative blurs */}
       <div className="pointer-events-none absolute -left-32 top-20 h-96 w-96 rounded-full bg-cyan/10 blur-3xl" />
       <div className="pointer-events-none absolute -right-24 bottom-10 h-80 w-80 rounded-full bg-accent/10 blur-3xl" />
@@ -216,14 +220,14 @@ export default function Hero() {
 
           <div className="hero-stagger mt-8 flex flex-wrap items-center gap-4 opacity-0">
             <a
-              href="#contact"
+              href="/contact"
               className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 font-semibold text-white shadow-xl shadow-primary/25 transition-all hover:-translate-y-0.5 hover:bg-primary-light"
             >
               Commander une collecte
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </a>
             <a
-              href="#services"
+              href="/services"
               className="inline-flex items-center gap-2 rounded-full border-2 border-primary/15 bg-white/70 px-7 py-3.5 font-semibold text-primary backdrop-blur transition-colors hover:border-accent hover:text-accent"
             >
               Nos services
